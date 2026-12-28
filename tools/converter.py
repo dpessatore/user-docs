@@ -61,7 +61,7 @@ _ADMONITION_RE = re.compile(r"^(\s*)(!{3}|\?{3}\+?)\s+(\w+)(?:\s+\"([^\"]*)\")?\
 _TAB_RE = re.compile(r'^(\s*)===\s+"([^"]+)"\s*$')
 _FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n*", re.DOTALL)
 _GRID_CARD_OPEN_RE = re.compile(r'<div\s+class="grid\s+cards"\s*(?:markdown)?\s*>')
-_GRID_CARD_CLOSE_RE = re.compile(r"</div>")
+_DIV_TAG_RE = re.compile(r"</div\s*>|<div(?=[\s>])(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")
 _INTERNAL_LINK_RE = re.compile(r"\]\(([^)]+\.md(?:#[^)]*)?)\)")
 _EMOJI_SHORTCODE_RE = re.compile(r":material-[\w-]+:")
 _ESCAPED_CALLOUT_RE = re.compile(r"^(\s*>\s*)\\\[(![\w]+)\\\]", re.MULTILINE)
@@ -248,9 +248,25 @@ def convert_tabs(content: str) -> str:
 
 def convert_grid_cards(content: str) -> str:
   """Strip grid card HTML wrappers (Discourse doesn't support them)."""
-  result = _GRID_CARD_OPEN_RE.sub("", content)
-  result = _GRID_CARD_CLOSE_RE.sub("", result)
-  return result
+  parts: list[str] = []
+  openings: list[tuple[int, bool]] = []
+  start = 0
+  for match in _DIV_TAG_RE.finditer(content):
+    tag = match.group(0)
+    parts.append(content[start:match.start()])
+    if tag.startswith("</"):
+      # Remove a closing tag only when its matching opener is a grid card.
+      if openings:
+        index, is_grid = openings.pop()
+        if is_grid:
+          parts[index] = ""
+          tag = ""
+    else:
+      openings.append((len(parts), _GRID_CARD_OPEN_RE.fullmatch(tag) is not None))
+    parts.append(tag)
+    start = match.end()
+  parts.append(content[start:])
+  return "".join(parts)
 
 
 def convert_emoji_shortcodes(content: str) -> str:

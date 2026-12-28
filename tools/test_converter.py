@@ -352,6 +352,36 @@ def test_grid_cards_stripped():
   print("  PASS: grid_cards_stripped")
 
 
+
+def test_grid_cards_preserve_toc_div():
+  # The Share a Route guide starts with this exact non-grid wrapper.
+  toc = '<div data-theme-toc="true"> </div>'
+  assert convert(toc + "\n\n# Share a Route\n", file_path="how-to/share-a-route.md") == toc + "\n\n# Share a Route\n"
+  print("  PASS: grid_cards_preserve_toc_div")
+
+
+def test_grid_cards_preserve_nested_divs():
+  grid = '<div class="grid cards" markdown>'
+  outer = '<div class="outer" title="1 > 0">'
+  inner = '<div class="inner">'
+  content = outer + grid + inner + 'Card</div></div></div>'
+  assert convert_grid_cards(content) == outer + inner + 'Card</div></div>'
+  print("  PASS: grid_cards_preserve_nested_divs")
+
+
+def test_grid_cards_preserve_sibling_divs():
+  grid = '<div class="grid cards">'
+  normal = '<div class="notice">Keep me</div>'
+  content = normal + grid + 'One</div>' + normal + grid + 'Two</div>'
+  assert convert_grid_cards(content) == normal + 'One' + normal + 'Two'
+  print("  PASS: grid_cards_preserve_sibling_divs")
+
+
+def test_grid_cards_preserve_unmatched_tags():
+  content = '</div><div class="grid cards" markdown>Unclosed'
+  assert convert_grid_cards(content) == content
+  print("  PASS: grid_cards_preserve_unmatched_tags")
+
 # ---------------------------------------------------------------------------
 # 5. Convert Emoji Shortcodes
 # ---------------------------------------------------------------------------
@@ -591,6 +621,10 @@ if __name__ == "__main__":
     test_tabs_multiline,
     # 4. Grid cards
     test_grid_cards_stripped,
+    test_grid_cards_preserve_toc_div,
+    test_grid_cards_preserve_nested_divs,
+    test_grid_cards_preserve_sibling_divs,
+    test_grid_cards_preserve_unmatched_tags,
     # 5. Emoji
     test_emoji_known,
     test_emoji_unknown_stripped,
