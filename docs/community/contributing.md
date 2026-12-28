@@ -5,7 +5,7 @@ Our software is open source so you can solve your own problems without needing h
 ### Getting Started
 
 * Setup your [development environment](https://github.com/sunnypilot/sunnypilot/tree/master/tools)
-* Read about the [development workflow](WORKFLOW.md)
+* Read about the [development workflow](workflow.md)
 * Join our [Community Forum](https://community.sunnypilot.ai)
 
 ## Contributing Code
@@ -31,7 +31,7 @@ After discussing your approach, open a pull request on [GitHub](https://github.c
 
 ## What contributions are we looking for?
 
-**sunnypilot's priorities are [safety](../SAFETY.md), stability, quality, and features, in that order.** Aligning with comma's ideals, part of sunnypilot's mission is to *solve self-driving cars while delivering shippable intermediaries*, and **all** development is towards that goal.
+**sunnypilot's priorities are [safety](../safety/safety.md), stability, quality, and features, in that order.** Aligning with comma's ideals, part of sunnypilot's mission is to *solve self-driving cars while delivering shippable intermediaries*, and **all** development is towards that goal.
 
 ### What gets merged?
 
